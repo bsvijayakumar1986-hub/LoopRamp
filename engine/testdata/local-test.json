@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "id": "local-test-0001-0001-000000000001",
+  "name": "Local Quick Test",
+  "description": "10 VUsers for 15 seconds against local echo server",
+  "target": {
+    "baseUrl": "http://localhost:8888",
+    "defaultHeaders": {
+      "Accept": "application/json"
+    },
+    "tlsVerify": false,
+    "timeout": 5000
+  },
+  "loadProfile": {
+    "type": "ramp_up",
+    "stages": [
+      { "duration": "5s", "target": 10 },
+      { "duration": "10s", "target": 10 },
+      { "duration": "3s", "target": 0 }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Echo Requests",
+      "weight": 100,
+      "thinkTime": {
+        "type": "fixed",
+        "value": 200
+      },
+      "steps": [
+        {
+          "name": "GET /",
+          "method": "GET",
+          "path": "/"
+        }
+      ]
+    }
+  ],
+  "thresholds": {
+    "errorRate": { "operator": "lt", "value": 0.01 },
+    "p95ResponseTime": { "operator": "lt", "value": 100 }
+  }
+}

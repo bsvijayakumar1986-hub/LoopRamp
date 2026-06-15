@@ -1,0 +1,97 @@
+{
+  "version": "1.0",
+  "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+  "name": "Ramp-Up Stress Test",
+  "description": "Gradually increase load to 1000 VUsers to find the breaking point",
+  "target": {
+    "baseUrl": "https://api.example.com",
+    "defaultHeaders": {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "tlsVerify": true,
+    "timeout": 30000
+  },
+  "loadProfile": {
+    "type": "ramp_up",
+    "stages": [
+      { "duration": "2m", "target": 100 },
+      { "duration": "3m", "target": 500 },
+      { "duration": "5m", "target": 1000 },
+      { "duration": "10m", "target": 1000 },
+      { "duration": "2m", "target": 0 }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "User Login Flow",
+      "weight": 70,
+      "thinkTime": {
+        "type": "gaussian",
+        "mean": 2000,
+        "stddev": 500
+      },
+      "steps": [
+        {
+          "name": "POST Login",
+          "method": "POST",
+          "path": "/auth/login",
+          "body": {
+            "type": "template",
+            "template": "{\"email\": \"user@example.com\", \"password\": \"testpass123\"}"
+          },
+          "assertions": [
+            { "type": "status", "value": 200 },
+            { "type": "responseTime", "operator": "lt", "value": 2000 },
+            { "type": "jsonPath", "path": "$.token", "operator": "exists" }
+          ],
+          "extract": [
+            { "name": "authToken", "type": "jsonPath", "path": "$.token" }
+          ]
+        },
+        {
+          "name": "GET User Profile",
+          "method": "GET",
+          "path": "/users/me",
+          "headers": {
+            "Authorization": "Bearer {{vars.authToken}}"
+          },
+          "assertions": [
+            { "type": "status", "value": 200 },
+            { "type": "responseTime", "operator": "lt", "value": 1000 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Browse Products",
+      "weight": 30,
+      "thinkTime": {
+        "type": "random",
+        "min": 1000,
+        "max": 3000
+      },
+      "steps": [
+        {
+          "name": "GET Products List",
+          "method": "GET",
+          "path": "/products?page=1&limit=20",
+          "assertions": [
+            { "type": "status", "value": 200 },
+            { "type": "responseTime", "operator": "lt", "value": 1500 }
+          ]
+        }
+      ]
+    }
+  ],
+  "thresholds": {
+    "errorRate": { "operator": "lt", "value": 0.01 },
+    "p95ResponseTime": { "operator": "lt", "value": 2000 },
+    "p99ResponseTime": { "operator": "lt", "value": 5000 }
+  },
+  "metadata": {
+    "createdAt": 1700000000000,
+    "updatedAt": 1700000000000,
+    "tags": ["stress", "ramp-up", "auth"]
+  }
+}

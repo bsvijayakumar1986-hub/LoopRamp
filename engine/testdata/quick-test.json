@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "id": "test-0001-0001-0001-000000000001",
+  "name": "Quick Integration Test",
+  "description": "5 VUsers for 5 seconds against httpbin",
+  "target": {
+    "baseUrl": "https://httpbin.org",
+    "defaultHeaders": {
+      "Accept": "application/json"
+    },
+    "tlsVerify": true,
+    "timeout": 10000
+  },
+  "loadProfile": {
+    "type": "constant",
+    "stages": [
+      { "duration": "5s", "target": 5 }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "GET /get",
+      "weight": 100,
+      "thinkTime": {
+        "type": "fixed",
+        "value": 500
+      },
+      "steps": [
+        {
+          "name": "GET /get",
+          "method": "GET",
+          "path": "/get"
+        }
+      ]
+    }
+  ],
+  "thresholds": {
+    "errorRate": { "operator": "lt", "value": 0.5 },
+    "p95ResponseTime": { "operator": "lt", "value": 10000 }
+  }
+}

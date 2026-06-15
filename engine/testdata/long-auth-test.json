@@ -1,0 +1,51 @@
+{
+  "version": "1.0",
+  "id": "long-auth-0001-0001-000000000001",
+  "name": "Auth API — Extended Run",
+  "description": "POST login with ramp to 30 VUsers, sustain for 60 seconds",
+  "target": {
+    "baseUrl": "http://localhost:8888",
+    "defaultHeaders": {
+      "Content-Type": "application/json"
+    },
+    "tlsVerify": false,
+    "timeout": 10000
+  },
+  "loadProfile": {
+    "type": "ramp_up",
+    "stages": [
+      { "duration": "10s", "target": 30 },
+      { "duration": "60s", "target": 30 },
+      { "duration": "5s", "target": 0 }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "User Login",
+      "weight": 100,
+      "thinkTime": {
+        "type": "gaussian",
+        "mean": 300,
+        "stddev": 50
+      },
+      "steps": [
+        {
+          "name": "POST Login",
+          "method": "POST",
+          "path": "/",
+          "body": {
+            "type": "raw",
+            "content": "{\"username\": \"test_user_402\", \"password\": \"SecurePassword123!\"}"
+          },
+          "assertions": [
+            { "type": "status", "value": 200 }
+          ]
+        }
+      ]
+    }
+  ],
+  "thresholds": {
+    "errorRate": { "operator": "lt", "value": 0.01 },
+    "p95ResponseTime": { "operator": "lt", "value": 200 }
+  }
+}

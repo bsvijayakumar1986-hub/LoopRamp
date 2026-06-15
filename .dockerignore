@@ -1,0 +1,9 @@
+node_modules/
+dist/
+src-tauri/target/
+engine/bin/
+engine/testdata/
+.git/
+.github/
+*.db
+*.log

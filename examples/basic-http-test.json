@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "name": "Basic HTTP GET Test",
+  "description": "Simple load test against a single endpoint with 100 VUsers for 2 minutes",
+  "target": {
+    "baseUrl": "https://httpbin.org",
+    "defaultHeaders": {
+      "Accept": "application/json",
+      "User-Agent": "LoopRamp/0.1.0"
+    },
+    "tlsVerify": true,
+    "timeout": 30000
+  },
+  "loadProfile": {
+    "type": "ramp_up",
+    "stages": [
+      { "duration": "30s", "target": 50 },
+      { "duration": "1m", "target": 100 },
+      { "duration": "30s", "target": 0 }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "GET Requests",
+      "weight": 100,
+      "thinkTime": {
+        "type": "gaussian",
+        "mean": 1000,
+        "stddev": 200
+      },
+      "steps": [
+        {
+          "name": "GET /get",
+          "method": "GET",
+          "path": "/get",
+          "assertions": [
+            { "type": "status", "value": 200 },
+            { "type": "responseTime", "operator": "lt", "value": 5000 }
+          ]
+        }
+      ]
+    }
+  ],
+  "thresholds": {
+    "errorRate": { "operator": "lt", "value": 0.05 },
+    "p95ResponseTime": { "operator": "lt", "value": 3000 }
+  },
+  "metadata": {
+    "createdAt": 1700000000000,
+    "updatedAt": 1700000000000,
+    "tags": ["example", "basic", "http"]
+  }
+}

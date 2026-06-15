@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "id": "auth-test-0001-0001-000000000001",
+  "name": "Authentication API Load Test",
+  "description": "POST login with 20 VUsers for 15 seconds",
+  "target": {
+    "baseUrl": "http://localhost:8888",
+    "defaultHeaders": {
+      "Content-Type": "application/json"
+    },
+    "tlsVerify": false,
+    "timeout": 10000
+  },
+  "loadProfile": {
+    "type": "ramp_up",
+    "stages": [
+      { "duration": "5s", "target": 20 },
+      { "duration": "10s", "target": 20 },
+      { "duration": "3s", "target": 0 }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "User Login",
+      "weight": 100,
+      "thinkTime": {
+        "type": "fixed",
+        "value": 200
+      },
+      "steps": [
+        {
+          "name": "POST Login",
+          "method": "POST",
+          "path": "/",
+          "body": {
+            "type": "raw",
+            "content": "{\"username\": \"test_user_402\", \"password\": \"SecurePassword123!\"}"
+          },
+          "assertions": [
+            { "type": "status", "value": 200 }
+          ]
+        }
+      ]
+    }
+  ],
+  "thresholds": {
+    "errorRate": { "operator": "lt", "value": 0.01 },
+    "p95ResponseTime": { "operator": "lt", "value": 100 }
+  }
+}

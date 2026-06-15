@@ -1,0 +1,20 @@
+{
+  "testName": "Local Quick Test",
+  "status": "completed",
+  "startedAt": "2026-05-28T11:25:27+10:00",
+  "completedAt": "2026-05-28T11:25:28+10:00",
+  "totalRequests": 672,
+  "totalErrors": 0,
+  "errorRate": 0,
+  "rps": 37.047218283979795,
+  "latency": {
+    "p50Ms": 0.653,
+    "p75Ms": 1.045,
+    "p90Ms": 1.617,
+    "p95Ms": 2.093,
+    "p99Ms": 4.251,
+    "p999Ms": 6.707
+  },
+  "bytesReceived": 51072,
+  "errorBreakdown": {}
+}
